@@ -283,3 +283,31 @@ def test_save_over_an_earlier_model_replaces_it(tiny_model, tokenizer, saved):
     second = ft.save(tiny_model, tokenizer, out, 0.6, {"note": "test"})
     assert second != first
     assert ft.load(out, second)[2] == 0.6
+
+
+def test_the_base_model_loads_local_safetensors_without_remote_code_or_hub_kernels(
+    monkeypatch, tmp_path
+):
+    import transformers
+
+    seen = {}
+
+    def record(name):
+        def from_pretrained(path, **kwargs):
+            seen[name] = (path, kwargs)
+            return name
+
+        return from_pretrained
+
+    monkeypatch.setattr(
+        transformers.AutoModelForSequenceClassification, "from_pretrained", record("model")
+    )
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", record("tokenizer"))
+    assert ft.load_base(tmp_path) == ("model", "tokenizer")
+    path, kwargs = seen["model"]
+    assert path == tmp_path
+    assert kwargs["use_safetensors"] is True
+    assert kwargs["trust_remote_code"] is False
+    assert kwargs["use_kernels"] is False
+    assert kwargs["local_files_only"] is True
+    assert seen["tokenizer"][1]["local_files_only"] is True

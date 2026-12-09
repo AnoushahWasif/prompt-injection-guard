@@ -206,6 +206,8 @@ def load_base(path: Path):
         num_labels=2,
         use_safetensors=True,
         trust_remote_code=False,
+        # From transformers 5.25 a missing use_kernels means compiled kernels from the Hub.
+        use_kernels=False,
         local_files_only=True,
     )
     return model, tokenizer
