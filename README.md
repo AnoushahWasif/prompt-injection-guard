@@ -5,6 +5,10 @@
 
 A classifier that flags prompt injection and jailbreak attempts before the text reaches an LLM, served as a small API an app calls first. Prompt injection is number one on the [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) (LLM01).
 
+**[Try to get an attack past it](https://anoushahwasif.github.io/prompt-injection-guard/).** The demo runs the real model in your browser and marks the words that gave the attack away. Nothing you type leaves the page.
+
+![The demo page: a base64 attack is decoded and blocked, with "ignore", "previous" and "instructions" marked](reports/figures/demo.png)
+
 It is measured on more than a random split. Data sources are left out of training entirely. A red-team suite runs in CI against a model rebuilt from pinned data. And the false-alarm rate is treated as the budget everything else has to fit in, because a guard that blocks normal users gets switched off.
 
 A classifier is one layer, not a fix. The app behind it still has to treat model output as untrusted and limit what the LLM can do. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers where the guard fits, what it can't stop, and its own threat model.
@@ -82,7 +86,7 @@ The full record is in [docs/RESULTS.md](docs/RESULTS.md).
 - Benign instructions and pasted documents are flagged far more than the 1% budget suggests on traffic unlike the training data.
 - Encodings beyond tag characters and base64 (ROT13, reversed text, anything an LLM can be asked to decode) aren't undone.
 - Limits are per process. With several workers, rate limits and the scoring cap multiply; put a gateway in front.
-- Not yet: the web playground (needs Node 22.12+) and publishing the model on the Hugging Face Hub.
+- The model is on the [releases page](https://github.com/AnoushahWasif/prompt-injection-guard/releases/tag/model-tfidf-v1), not yet on the Hugging Face Hub.
 
 ## Quick start
 
@@ -115,11 +119,12 @@ src/guard/
   redteam.py         hand-written attacks and look-alikes
   bench.py           latency by prompt length
 tests/               245 tests, 31 of them in tests/redteam against the real model
+web/                 the demo page; guard.js is the guard in JavaScript, tested against the Python one
 docs/                ARCHITECTURE.md (decisions, STRIDE, OWASP LLM Top 10), RESULTS.md
 MODEL_CARD.md
 ```
 
-Stack: Python 3.12, uv, scikit-learn, PyTorch (CPU) and transformers for the experiment, FastAPI, pytest, ruff. CI runs ruff, the tests, the red-team suite on a model rebuilt from pinned data, and Gitleaks.
+Stack: Python 3.12, uv, scikit-learn, PyTorch (CPU) and transformers for the experiment, FastAPI, pytest, ruff. The demo page is plain HTML, CSS and JavaScript. CI runs ruff, the tests, the same 3,035 texts through the Python and JavaScript guards, the red-team suite on a model rebuilt from pinned data, and Gitleaks.
 
 ## License
 

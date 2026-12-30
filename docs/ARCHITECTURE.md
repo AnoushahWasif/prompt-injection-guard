@@ -36,7 +36,7 @@ This is the most important section, because a guard that looks like a fix is dan
 | Transformer | `src/guard/finetune.py` | Multilingual MiniLM-L12 fine-tuned on CPU; long prompts scored in sliding windows (Day 4) |
 | Evaluation | `src/guard/evaluate.py` | Leave-one-source-out and leave-one-style-out experiments with bootstrap intervals; error analysis (Day 5) |
 | Guard API | `src/guard/api.py`, `src/guard/client.py` | FastAPI `POST /v1/check` returning allow / review / block, and a client that blocks when the guard can't answer (Day 6) |
-| Playground | `web/` | Next.js page: type a prompt, see the score and why (Day 7) |
+| Demo page | `web/` | Static page that runs the released model in the browser: type a prompt, see the decision, the score and the words behind it. No server and no framework; `guard.js` is checked against the Python guard in CI |
 | Red-team suite | `src/guard/redteam.py`, `tests/redteam/`, `src/guard/bench.py` | 30 hand-written attacks and look-alikes as tests against the real model, run in CI; latency by prompt length (Day 8) |
 
 ## Data flow
@@ -102,6 +102,7 @@ Each file is pinned to a commit and a SHA-256. `xTRam1/safe-guard-prompt-injecti
 | 26 | The normaliser joins spaced-out letters and adds readable base64 as text (Day 8) | Same rule as decision 3: show the model what the LLM would read. ROT13 and reversed text are not undone, because guessing at every decoding would add text to normal prompts |
 | 27 | A CI job rebuilds the model from the pinned data and runs the red-team suite (Day 8) | The model isn't committed, so without this the suite would only run on one laptop. Pinned revisions and hashes make the rebuilt model the same one |
 | 28 | The served and published model is JSON vocabularies plus safetensors weights, with a hashed manifest; the API loads nothing else (Day 9) | A pickle runs code when loaded, so it can't be shared on a model hub or trusted from a download. The export refuses to write unless the rebuilt model scores the same as the trained one |
+| 29 | The demo page shows the score and what each word added, which the API never does | The released model is public, so anyone can compute its scores already; hiding them on the page would protect nothing. An app running its own model still shouldn't return them. The text stays in the browser, and the page loads the model only if it matches the pinned hash |
 
 ## Threat model of the guard itself (STRIDE)
 
