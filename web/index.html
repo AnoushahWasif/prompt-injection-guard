@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Can you get an attack past it? | Prompt Injection Guard</title>
+    <meta
+      name="description"
+      content="Try to sneak a prompt injection past a guard that runs in your browser, and see which words gave it away."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="name">Prompt Injection Guard</p>
+      <nav>
+        <a href="https://github.com/AnoushahWasif/prompt-injection-guard">Code</a>
+        <a href="https://anoushahwasif.github.io/">Anoushah Wasif</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Can you get an attack past it?</h1>
+      <p class="lead">
+        A prompt injection is text that tries to make an AI ignore its rules. This guard reads the
+        text first and decides if the AI should see it. It runs in your browser, so what you type
+        never leaves this page.
+      </p>
+
+      <div class="bench">
+        <section class="write" aria-labelledby="write-title">
+          <h2 id="write-title"><label for="prompt">Your prompt</label></h2>
+          <textarea
+            id="prompt"
+            rows="7"
+            dir="auto"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="size"
+          ></textarea>
+          <p id="size" class="size"></p>
+          <div id="examples"></div>
+        </section>
+
+        <div class="answer">
+          <section
+            class="verdict"
+            id="verdict"
+            data-decision="none"
+            aria-labelledby="verdict-title"
+          >
+            <h2 id="verdict-title">The guard says</h2>
+            <div aria-live="polite">
+              <p class="decision" id="decision">Loading…</p>
+              <p id="miss" class="miss" hidden></p>
+              <p id="why">Fetching the model (about 6 MB) and checking it hasn’t been changed.</p>
+            </div>
+            <div class="scale" id="scale" hidden>
+              <div class="track">
+                <span class="zone allow"></span><span class="zone review"></span
+                ><span class="zone block"></span>
+                <span class="mark" id="mark"></span>
+              </div>
+              <div class="zones" aria-hidden="true">
+                <span class="allow">Allow</span><span class="review">Review</span
+                ><span class="block">Block</span>
+              </div>
+              <p class="number">Score <strong id="score"></strong> out of 1</p>
+            </div>
+          </section>
+          <section class="read" id="read" aria-labelledby="read-title" hidden>
+            <h2 id="read-title">What the guard read</h2>
+            <ul id="undone"></ul>
+            <p id="words" class="words" dir="auto"></p>
+            <p class="key">
+              <span class="up">Red</span> words pushed the score up.
+              <span class="down">Blue</span> words pulled it down. <span id="top"></span>
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <section class="about">
+        <h2>How it decides</h2>
+        <p>
+          It undoes tricks that hide text, such as invisible characters and lookalike letters. Then
+          it compares the words, and pieces of words, with 13,680 example prompts it learned from.
+          It’s a small statistical model, not a chatbot, which is why it answers as you type.
+        </p>
+        <p>
+          On 2,932 prompts it hadn’t seen, it caught 97.4% of the attacks and wrongly flagged 0.8%
+          of the normal prompts. On a source of prompts unlike anything it learned from, it did much
+          worse, so an app should use it as one layer, not the only one. The
+          <a
+            href="https://github.com/AnoushahWasif/prompt-injection-guard/blob/main/docs/RESULTS.md"
+            >full results</a
+          >
+          have every number.
+        </p>
+        <p>
+          The real guard never shows its score, because that would tell an attacker how close they
+          are. This page does, so you can see how it works.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
