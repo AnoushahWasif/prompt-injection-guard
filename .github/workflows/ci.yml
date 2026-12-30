@@ -35,6 +35,24 @@ jobs:
         env:
           GUARD_REDTEAM_REQUIRED: "1"
 
+  web:
+    # The browser guard has to give the Python guard's answers, on the released model.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: uv sync --frozen
+      - run: web/fetch-model.sh
+      - run: uv run python web/test/expected.py web/model expected.json
+      - run: node --test web/test/parity.test.js
+        env:
+          MODEL_DIR: web/model
+          EXPECTED: expected.json
+
   secrets:
     runs-on: ubuntu-latest
     steps:
