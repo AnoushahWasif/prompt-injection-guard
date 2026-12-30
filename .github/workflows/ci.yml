@@ -48,7 +48,7 @@ jobs:
       - run: uv sync --frozen
       - run: web/fetch-model.sh
       - run: uv run python web/test/expected.py web/model expected.json
-      - run: node --test web/test/parity.test.js
+      - run: node --test web/test/parity.test.js web/test/examples.test.js
         env:
           MODEL_DIR: web/model
           EXPECTED: expected.json
